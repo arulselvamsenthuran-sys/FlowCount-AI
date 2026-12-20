@@ -27,3 +27,7 @@ Completed status also includes total_in, total_out, total_crossings, video_durat
 ## Phase 4
 
 POST requires multipart/form-data (415 otherwise). Strict line JSON rejects extra fields, booleans and numeric strings. 429 includes Retry-After for capacity or rate limits. Storage failures return 503 with a retry delay. GET status and result share a read budget. DELETE remains available for cleanup. Expired capabilities immediately return 404. Timeouts use 408 during upload and a sanitized failed state for processing.
+
+## Phase 5
+
+GET /api/v1/ready returns 503 with Retry-After while the model worker warms and 200 after successful inference. Health only checks API liveness. Development loads lazily and becomes ready after a successful job.

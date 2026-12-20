@@ -10,6 +10,9 @@ if (
 ) {
   throw Error("Use an HTTPS API origin or local development URL");
 }
+if (process.env.VERCEL && local) {
+  throw Error("Set NEXT_PUBLIC_API_URL to the verified HTTPS Space origin.");
+}
 const config = {
   devIndicators: false,
   async headers() {

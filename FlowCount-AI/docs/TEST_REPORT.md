@@ -33,3 +33,17 @@ Baseline 152 pytest passed in 22.66 s. Initial browser run found stopped service
 Final pytest 174 passed in 25.02 s. New checks cover final IN/OUT, missing observations, turnbacks, repeated result calls, rapid returns, invalid observations, expiry, capability separation, no-store headers, strict schemas, throttling and worker timeout. Existing queue tests submit multiple jobs before completion. The queue UI test initially matched Next's route announcer as well as the visible alert. Scoped to main. Final Edge 7 passed in 21.8 s with the production frontend, real local API and a mocked 429 for the retry case. TypeScript, ESLint and production build passed. No external system testing. No prolonged load, proxy, crash recovery or Linux testing.
 
 Run check_stability.py from backend with the private video path as the only argument. This uses a fixed test gate at y=.725 from x=.51 to .82, alternating direction to check isolation. The evaluation gate for the street accuracy report differs.
+
+## Phase 5
+
+Phase 5 reran 174 backend tests in 20.94 s, frontend type checking, lint and build. Docker health, readiness, exact test origin preflight, invalid body rejection, real 30-frame processing, unauthorized reads, authenticated Range and full decoding, deletion and subsequent access denial passed locally. Phase 4 browser results are local. No hosted test is claimed.
+
+Two additional release tests passed separately. They verify the source manifest against the application tree and readiness behavior for cold, active and stopped workers. Docker reported torch 2.13.0+cpu, OpenCV 5.1.0 and PyAV 19.1.0.
+
+Local production Docker also accepted a synthetic 1280×720 MP4 padded with a valid free atom to exactly 25,000,000 bytes. All 150 frames at 10 fps decoded and returned in 6.37 processing seconds. Empty scene totals 0 IN and 0 OUT. Hosted verification still pending.
+
+Railway sizing simulation on Docker Desktop using a one-CPU cap, 475 MiB memory, no swap, CPU_THREADS=1 and MALLOC_ARENA_MAX=2. A synthetic people video of 25,000,000 bytes, 1280×720 at 10 fps for 15 s, processed in 10.09 s with 2 IN / 0 OUT. All 150 frames decoded. Peak cgroup memory 450,187,264 bytes with no OOM events. This is local evidence only.
+
+## Live Railway and Vercel
+
+Anonymous production Edge run with TEST_URL=https://flowcount-ai.vercel.app and SYNTHETIC_GATE=1 passed all seven checks in 18.5 s. Real analysis, cancellation, annotated playback, synthetic vertical gate, event navigation, end/start/end seeking, clearing and responsive preview passed. Offline and 429 tests deliberately simulated the network conditions. API smoke checks verified CORS, readiness, rejection of invalid input, unauthorized access denial, authenticated Range, decoded frame count and deletion. The 15 s 25 MB 720p test returned 2 IN and 0 OUT in 9.74 s. No hosted TTL soak test or independent crowd labeling.

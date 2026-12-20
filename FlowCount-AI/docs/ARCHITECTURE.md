@@ -16,3 +16,11 @@ PyAV decoding → YOLOv8 person boxes → ByteTrack identities → custom direct
 ## Phase 4
 
 The single API event loop owns bounded peer windows and admission. One spawned model worker processes jobs serially. Progress messages occur every five frames and at completion. Counters and trackers are per job. No remote media processing or persistent event store.
+
+## Phase 5
+
+Production starts a single inference worker and warms it with a blank frame. A killed worker is replaced and warmed again. The dashboard is built separately. Its browser calls the API directly. See DEPLOYMENT.md for private ingress limitations.
+
+## Live release
+
+The Railway Docker service replaced the planned Hugging Face Space. Vercel serves Next.js. Direct browser requests carry the job capability to Railway. One replica is required for in-memory jobs.

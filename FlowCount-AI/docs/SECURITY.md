@@ -29,3 +29,9 @@ Local defensive review by severity
 - Informational. Use --no-proxy-headers locally. Behind a proxy trust only explicitly configured proxy addresses with sanitized forwarding headers. Shared IPs share limits. Production requires explicit HTTPS frontend and API environment values and TLS termination. No startup deletion of unfamiliar temporary directories. After crashes use an isolated ephemeral volume with lifecycle cleanup.
 
 npm audit and pip-audit found no known issues in audited versions. The CPU-suffixed wheels were skipped by the main Python audit. Separate upstream 2.13.0 torch and 0.28.0 torchvision checks returned no known findings. This does not verify the binary builds. No dependency upgrade applied. Tracked filename and common key pattern checks found only example environment files and no matching credentials. Keep the historical private backup branch local.
+
+## Phase 5
+
+The Docker build copies only application Python files and pinned requirements, verifies the model digest and runs as UID 1000. The private Space upload manifest is backend/space_files.txt. Do not put any Hugging Face access token in NEXT_PUBLIC_API_URL. Public deployment requires review of source visibility, licensing, platform quotas and proxy rate limits.
+
+The live API uses the Railway domain with the exact Vercel production origin. Anonymous uploads are enabled. Bearer checks remain mandatory for results. Local .vercel and .env files are ignored. Monitor shared ingress limits and trial credit exhaustion.

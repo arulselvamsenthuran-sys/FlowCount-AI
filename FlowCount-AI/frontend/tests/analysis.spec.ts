@@ -64,14 +64,31 @@ test("seek, simultaneous events and replay", () => {
 });
 
 test("reference playback and event navigation", async ({ page }) => {
-  test.skip(!process.env.REVIEW_CLIP, "Local authorised clip required");
+  const synthetic = process.env.SYNTHETIC_GATE === "1";
+  test.skip(
+    !synthetic && !process.env.REVIEW_CLIP,
+    "Local authorised clip required",
+  );
   test.setTimeout(120000);
   await page.goto(site);
   await page
     .locator("input[type=file]")
-    .setInputFiles(process.env.REVIEW_CLIP!);
-  const line = page.getByLabel("Move line");
-  for (let i = 0; i < 22; i++) await line.press("ArrowDown");
+    .setInputFiles(
+      synthetic
+        ? path.resolve(process.env.FIXTURES || "../../.tools", "people.mp4")
+        : process.env.REVIEW_CLIP!,
+    );
+  if (synthetic) {
+    const start = page.getByLabel("Move start");
+    const finish = page.getByLabel("Move end");
+    for (let i = 0; i < 40; i++) await start.press("ArrowUp");
+    for (let i = 0; i < 12; i++) await start.press("ArrowRight");
+    for (let i = 0; i < 49; i++) await finish.press("ArrowDown");
+    for (let i = 0; i < 64; i++) await finish.press("ArrowLeft");
+  } else {
+    const line = page.getByLabel("Move line");
+    for (let i = 0; i < 22; i++) await line.press("ArrowDown");
+  }
   await page.getByRole("button", { name: "Start analysis" }).click();
   const summary = page.locator("summary");
   await expect(summary).toContainText("Playback 0", { timeout: 90000 });
@@ -110,7 +127,9 @@ test("queue busy allows retry", async ({ page }) => {
       path.resolve(process.env.FIXTURES || "../../.tools", "people.mp4"),
     );
   await page.getByRole("button", { name: "Start analysis" }).click();
-  await expect(page.locator("main").getByRole("alert")).toContainText("Analysis busy");
+  await expect(page.locator("main").getByRole("alert")).toContainText(
+    "Analysis busy",
+  );
   await expect(
     page.getByRole("button", { name: "Retry analysis" }),
   ).toBeEnabled();

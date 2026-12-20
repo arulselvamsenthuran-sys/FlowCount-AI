@@ -1,8 +1,36 @@
 # FlowCount AI
 
-Webtezza intern assessment · Phase 4
+Webtezza AI Developer Intern assessment
 
-Choose a local MP4, preview it, position the crossing boundary and select entry. Start analysis uploads directly to FastAPI. Watch real YOLOv8n person detections and ByteTrack IDs, then switch between original and annotated footage. A bottom-center path must intersect the selected segment and clear both sides of a dead band. Each completed transition re-arms the opposite direction. Occlusion and ID changes can lose events. Switch to Original and edit to clear results. See [algorithm](docs/COUNTING_ALGORITHM.md), [accuracy](docs/ACCURACY_REPORT.md) and [Tamil interview guide](docs/INTERVIEW_TA.md). Deployment remains pending. See [performance](docs/PERFORMANCE_REPORT.md) and [Phase 4 interview guide](docs/PHASE4_TA.md).
+[Open FlowCount AI](https://flowcount-ai.vercel.app) · [API health](https://flowcount-api-production.up.railway.app/api/v1/health) · [Model readiness](https://flowcount-api-production.up.railway.app/api/v1/ready)
+
+**Release status** — The frontend runs on Vercel Hobby and the [FastAPI backend](https://flowcount-api-production.up.railway.app) runs on Railway trial credits. Access may stop when credits or the trial expire. The hosted CPU worker processed a 15-second 720p synthetic MP4 of 25,000,000 bytes in 9.74 seconds. See [deployment](docs/DEPLOYMENT.md) and the [acceptance checklist](docs/SUBMISSION_CHECKLIST.md).
+
+## How it works
+
+~~~text
+Next.js dashboard → direct MP4 upload → FastAPI queue → CPU worker
+    ↑                                      ↓
+private playback + event log ← H.264 + counts ← YOLOv8n → ByteTrack → gate
+~~~
+
+YOLOv8n keeps per-frame inference practical on a CPU. ByteTrack associates high and low confidence boxes without a separate appearance network. A per-video state machine uses the bottom-center point P of each box. For a segment A to B, signed distance is cross(B−A, P−A) / length(B−A). The interpolated hit must project onto the finite segment. Hysteresis preserves the previous side near the line. Confirming the other side emits one event and re-arms the reverse direction. Same-ID gaps up to 0.6 seconds may resume if travel is plausible. ID switches and hidden feet can lose events.
+
+## Evidence
+
+|Local sample|Expected IN / OUT|Observed IN / OUT|CPU seconds|
+|---|---|---|---:|
+|Station excerpt|2 / 0|2 / 0|8.36|
+|Street excerpt|1 / 1|1 / 1|6.31|
+|Full station|4 / 0|3 / 0|17.65|
+
+Counts use provisional labels. The full station endpoint needs independent review. Measurements used an i7-13620H with four Torch threads. Hosted results below use synthetic clips and a single CPU inference thread setting. A separate two-CPU Docker smoke test processed 30 synthetic frames in 1.30 seconds. See [performance](docs/PERFORMANCE_REPORT.md) and [test evidence](docs/TEST_REPORT.md).
+
+The API bounds uploads, queue size and retention, checks a bearer capability per job and returns private no-store results. OpenAI Codex assisted with design, implementation, tests and release work. See [disclosure](docs/AI_DISCLOSURE.md) and [security](docs/SECURITY.md).
+
+## Using the dashboard
+
+Choose a local MP4, preview it, position the crossing boundary and select entry. Start analysis uploads directly to FastAPI. Watch real YOLOv8n person detections and ByteTrack IDs, then switch between original and annotated footage. A bottom-center path must intersect the selected segment and clear both sides of a dead band. Each completed transition re-arms the opposite direction. Occlusion and ID changes can lose events. Switch to Original and edit to clear results. See [algorithm](docs/COUNTING_ALGORITHM.md), [accuracy](docs/ACCURACY_REPORT.md) and [Tamil interview guide](docs/INTERVIEW_TA.md). See [interview preparation](docs/FINAL_INTERVIEW_TA.md).
 
 ## Development on Windows
 
@@ -48,7 +76,7 @@ Pop-Location
 npm test -- --workers=1
 ```
 
-Set TEST_URL for other frontend ports. The Phase 2 production preview used 127.0.0.1 ports 3200 and 8200 with matching origin and API settings. Browser tests exercise geometry, metadata, playback, invalid files, reset, direction and responsive sizing. They do not measure AI accuracy.
+Set TEST_URL for other frontend ports. For nondefault ports set TEST_URL, NEXT_PUBLIC_API_URL and ALLOWED_ORIGINS consistently. Browser tests exercise geometry, metadata, playback, invalid files, reset, direction and responsive sizing. They do not measure AI accuracy.
 
 ## Limits
 

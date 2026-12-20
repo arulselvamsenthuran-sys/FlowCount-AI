@@ -73,7 +73,33 @@ class Jobs:
         return (active+self.uploading >= config.queue_size+1
                 or len(self.items)+self.uploading >= config.retained_jobs)
 
+    ready = False
+
+    def spawn(self):
+        ctx = mp.get_context("spawn")
+        self.pipe, child = ctx.Pipe()
+        self.process = ctx.Process(target=run_worker, args=(child, config), daemon=True)
+        self.process.start()
+        child.close()
+
+    async def warmup(self):
+        try:
+            self.spawn()
+            self.pipe.send((None, None))
+            async with asyncio.timeout(config.job_timeout):
+                while not self.pipe.poll():
+                    if not self.process.is_alive():
+                        raise RuntimeError
+                    await asyncio.sleep(.1)
+                if self.pipe.recv() != ("ready",):
+                    raise RuntimeError
+            self.ready = True
+        except Exception:
+            await self.stop()
+            await asyncio.sleep(5)
+
     async def stop(self):
+        self.ready = False
         if self.process:
             if self.process.is_alive():
                 self.process.kill()
@@ -87,11 +113,7 @@ class Jobs:
         job.status = "validating"
         try:
             if not self.process:
-                ctx = mp.get_context("spawn")
-                self.pipe, child = ctx.Pipe()
-                self.process = ctx.Process(target=run_worker, args=(child, config), daemon=True)
-                self.process.start()
-                child.close()
+                self.spawn()
             self.pipe.send((job.folder, job.line))
             while not job.removed:
                 if time.monotonic()-job.start > config.job_timeout:
@@ -104,10 +126,13 @@ class Jobs:
                 stage, *data = self.pipe.recv()
                 job.status = stage
                 if stage == "completed":
+                    self.ready = True
                     job.summary = data[0]
                     break
                 if stage == "failed":
                     job.error = data[0]
+                    if config.environment == "production" and data[0].startswith("Analysis failed"):
+                        await self.stop()
                     break
                 job.processed, job.total = data
             if job.removed:
@@ -138,6 +163,12 @@ class Jobs:
 
     async def dispatch(self):
         while True:
+            if config.environment == "production":
+                if self.process and not self.process.is_alive():
+                    await self.stop()
+                if not self.process:
+                    await self.warmup()
+                    continue
             job = next((j for j in self.items.values() if not j.removed and not j.start), None)
             if job:
                 await self.execute(job)

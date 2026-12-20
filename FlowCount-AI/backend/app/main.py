@@ -61,3 +61,11 @@ async def protect(request: Request, call_next):
 def health() -> Health:
     return Health()
 
+
+
+@app.get("/api/v1/ready")
+async def ready(request: Request):
+    jobs = request.app.state.jobs
+    if jobs.ready and jobs.process and jobs.process.is_alive():
+        return {"status": "ready"}
+    return JSONResponse({"status": "warming"}, status_code=503, headers={"Retry-After": "5"})

@@ -15,3 +15,11 @@ Peak process memory changed from 493.2 to 463.7 MB. The superfast encoder reduce
 Ten synthetic 30-frame uploads completed in 25.98 s including cleanup waits. One worker, RSS 331.7 to 332.3 MB, zero events each. Tests time upload through download and deletion, including polling. Every job checks directory cleanup and per-direction event equality. Short runs cannot exclude slower leaks.
 
 Ten real street excerpt uploads completed in 67.55 s with one worker. First 10.17 s, warm 5.59–6.11 s. Worker RSS 413.8 to 414.4 MB, maximum sampled after a job 414.5 MB. The stability gate alternated one IN and one OUT across consecutive jobs. Each directory was cleared.
+
+## Phase 5
+
+The production Docker image under Docker Desktop with two CPUs and 4 GB memory processed 30 synthetic frames in 1.30 seconds after warmup. This excludes upload, startup and playback. No hosted benchmark is available.
+
+## Railway trial deployment
+
+One CPU inference thread, Docker, default 640 input. On the live service a synthetic 30-frame clip took 2.87 s (10.45 fps) and 150 frames at 720p took 9.74 s (15.40 fps). Processing excludes upload and download. Shared CPU model and sustained throughput were not measured. No paid upgrade enabled.

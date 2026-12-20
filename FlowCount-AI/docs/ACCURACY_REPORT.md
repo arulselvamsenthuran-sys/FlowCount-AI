@@ -53,3 +53,7 @@ The original 10.65 s station container had no declared count. After bounded pack
 Matching uses the same ±450 ms direction-aware one-to-one rule. No duplicate or reversed matches were observed on those gates. The original independent overview labels were inaccurate and the revised excerpt labels are provisional. These small samples cannot establish general accuracy.
 
 The wide gate changed from 10 IN / 4 OUT to 9 IN / 4 OUT. ID 82's box bottom oscillated while its top stayed near y=286. Its 3.442 IN, 3.510 OUT and 3.680 IN became a single IN. The first short-reversal trial yielded 15 events. Requiring 180 ms for shallow reversals and 60 ms of pre-clear support reduced this to 13. ID 55 now contributes an OUT close to IDs 71 and 103. Independent review of 2.55–2.75 s is needed. No proximity-based merging or wide-gate accuracy claim.
+
+## Phase 5
+
+The release image smoke fixture produced one IN and zero OUT in 30 synthetic frames. This checks wiring only. The provisional real clip scores above remain local and require independent human verification.

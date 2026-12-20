@@ -96,6 +96,11 @@ def worker(pipe, config):
         try:
             if detector is None:
                 detector = Detector(config)
+            if folder is None:
+                import numpy as np
+                detector.detect(np.zeros((320, 320, 3), dtype=np.uint8))
+                pipe.send(("ready",))
+                continue
             summary = process(folder, line, config, detector, lambda *event: pipe.send(event))
             pipe.send(("completed", summary))
         except (InvalidMedia, av.error.InvalidDataError):

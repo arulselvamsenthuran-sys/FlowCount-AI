@@ -35,3 +35,7 @@ The half-width is max(2 px, 1% of shorter dimension). Strict clearance on both s
 ByteTrack handles association. Only observed rows advance state. Never merge new IDs based on proximity. No validated cross-ID recovery comparison is available. A new ID may miss a crossing and an unrecognized swap may create one. Straight interpolation cannot recover hidden turns.
 
 Use confirmation PTS for both the burned counters and binary search. Estimated time is for review only. The last reliable sample plus pending intersection summarizes the path in constant space per track. For A active tracks, N observations per frame and E events, processing costs O(A+N) per frame and O(A+E) space. Playback lookup costs O(log E). Rendering the expanded log costs O(E).
+
+## Phase 5
+
+Release packaging leaves the Phase 4 state transitions unchanged. Startup inference only checks detector availability. Each uploaded clip still creates its own tracker and counter.

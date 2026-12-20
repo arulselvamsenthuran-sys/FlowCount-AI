@@ -1,0 +1,10 @@
+*.log
+.env*
+.next
+node_modules
+test-results
+tests
+*.tsbuildinfo
+*.mp4
+*.pdf
+AGENTS.md

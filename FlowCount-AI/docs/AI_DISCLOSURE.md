@@ -17,3 +17,9 @@ OpenAI Codex wrote the original crossing engine, evaluation script, synthetic te
 ## Phase 4
 
 Codex reviewed local footage and traces, implemented conditional confirmation and defensive controls, authored tests, benchmarked local inference and prepared Tamil notes. Prior labels were preserved. The full station extension was labeled by the assistant before its first predictions. Human review remains necessary. No third-party counting algorithm was imported.
+
+## Phase 5
+
+Codex prepared the Docker packaging, readiness route, deployment settings, local checks, release notes and submission drafts. It used official Hugging Face and Vercel tooling. The candidate must review the source and verify all links and claims before submission.
+
+Codex also executed the authorized Railway trial and Vercel Hobby deployments, configured exact production origins and tested the hosted workflow with synthetic fixtures.
