@@ -14,9 +14,9 @@ def validate(container):
             or min(w, h) < 96 or max(w, h) > 1920 or w*h > 2073600
             or w%2 or h%2 or stream.sample_aspect_ratio not in (None, 0, 1)
             or not stream.average_rate or not 1 <= stream.average_rate <= 60
-            or not 1 <= stream.frames <= 900 or not stream.duration
+            or not 0 <= stream.frames <= 900 or not stream.duration
             or not 0 < stream.duration * stream.time_base <= 15
-            or not container.duration or container.duration > 15000000):
+            or not container.duration or not 0 < container.duration <= 15000000):
         raise InvalidMedia()
     stream.codec_context.thread_count = 2
     stream.codec_context.options = {"max_pixels":"2073600", "err_detect": "explode"}
@@ -40,7 +40,7 @@ def encoder(output, stream, width, height):
     video.codec_context.pix_fmt = "yuv420p"
     video.codec_context.time_base = stream.time_base
     video.codec_context.thread_count = 2
-    video.codec_context.options = {"preset": "veryfast", "crf": "22", "bf": "0", "maxrate": "8M", "bufsize": "8M"}
+    video.codec_context.options = {"preset": "superfast", "crf": "22", "bf": "0", "maxrate": "8M", "bufsize": "8M"}
     return video
 
 

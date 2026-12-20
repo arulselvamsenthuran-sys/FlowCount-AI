@@ -55,6 +55,12 @@ export const idle: Status = {
 
 async function check(response: Response) {
   if (!response.ok) {
+    if (response.status === 429) {
+      const seconds = Number(response.headers.get("Retry-After")) || 5;
+      throw Error(`Analysis busy. Try again in ${seconds} seconds.`);
+    }
+    if (response.status === 503)
+      throw Error("Service temporarily unavailable. Please retry.");
     const message = (await response.json().catch(() => null))?.error?.message;
     throw Error(message || "Analysis unavailable. Please retry.");
   }

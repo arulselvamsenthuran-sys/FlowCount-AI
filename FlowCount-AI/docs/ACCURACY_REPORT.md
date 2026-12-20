@@ -35,3 +35,21 @@ A wide-gate inspection found ID 8 changing direction twice in 0.65 s, including 
 |J|1|1|1|0|1.00|0.50|0.667|6.76 s|17.61|
 
 Final confirmation PTS were 2.010 and 3.169 on C and 2.169 on J. Against revised labels there were three matches, no flagged duplicates or false positives, and one false negative. Absolute error is zero except J OUT (one). Against the initial estimates only one C event matches and J has no matches. The late J hit failed to sustain clearance. A 0.5% band recovered it but produced 16 wide events and admits more jitter. Retain the 1% margin and 30 ms conditional dwell as a conservative compromise for rapid crossings. Reassess on independently labeled data.
+
+## Phase 4 investigation
+
+Kept the Phase 3 provisional labels unchanged. The 116.67 s street original exceeds both size and duration limits. I inspected the original at 40 ms steps around 3–4 s and reused the same four-second excerpt. The approaching walker is partially hidden by another person. Human review is still needed around 3.55–3.95 s.
+
+Track 20 remained associated through frames 99–117. The y=575 gate runs left to right so positive means OUT. At frame 104 the foot was 13.66 px above. The finite hit near x=503 occurred at 3.555 s. Distances at frames 109–113 were +5.12, +5.69, +6.90, +7.90 and +6.20 px. Confidence declined from .74 to .46 across those frames. Frame 112 at 3.737 s was the only one outside the 7.2 px margin. Its box was approximately (462,224,573,583). The old 30 ms timer restarted inside the band. No tracker switch, direction change or EOF flush was needed. The new rule uses sustained far-half evidence and still requires full clearance. It confirms on frame 112.
+
+The original 10.65 s station container had no declared count. After bounded packet counting, all 310 video frames decoded. Before examining full predictions I labeled upward crossings at 1.75, 3.15, 5.00 and 7.65 s using 450 ms overview steps on the same narrow gate. Estimated hits were 1.961, 2.984 and 5.290. The last backpack walker is near the right endpoint. Verify 7.2–8.1 s before treating this as a definite miss. Labels remain frozen. The extension shares footage with tuning and is not an independent holdout.
+
+|Gate|Expected IN/OUT|Before|After|TP/FP/FN after|Precision|Recall|F1|
+|---|---|---|---|---|---|---|---|
+|Station excerpt|2/0|2/0|2/0|2/0/0|1|1|1|
+|Street excerpt|1/1|1/0|1/1|2/0/0|1|1|1|
+|Full station after format support|4/0|3/0|3/0|3/0/1|1|.75|.857|
+
+Matching uses the same ±450 ms direction-aware one-to-one rule. No duplicate or reversed matches were observed on those gates. The original independent overview labels were inaccurate and the revised excerpt labels are provisional. These small samples cannot establish general accuracy.
+
+The wide gate changed from 10 IN / 4 OUT to 9 IN / 4 OUT. ID 82's box bottom oscillated while its top stayed near y=286. Its 3.442 IN, 3.510 OUT and 3.680 IN became a single IN. The first short-reversal trial yielded 15 events. Requiring 180 ms for shallow reversals and 60 ms of pre-clear support reduced this to 13. ID 55 now contributes an OUT close to IDs 71 and 103. Independent review of 2.55–2.75 s is needed. No proximity-based merging or wide-gate accuracy claim.

@@ -13,3 +13,7 @@ Codex implemented the upload guard, asynchronous worker supervision, detector ad
 ## Phase 3
 
 OpenAI Codex wrote the original crossing engine, evaluation script, synthetic tests, job integration, counters, log and interview notes. It reviewed sampled frames of two authorized excerpts and revised provisional labels after seeing predictions. Human independent verification remains necessary. No external counting implementation was copied. FFmpeg prepared private samples and OpenCV drew review guides.
+
+## Phase 4
+
+Codex reviewed local footage and traces, implemented conditional confirmation and defensive controls, authored tests, benchmarked local inference and prepared Tamil notes. Prior labels were preserved. The full station extension was labeled by the assistant before its first predictions. Human review remains necessary. No third-party counting algorithm was imported.

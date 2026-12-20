@@ -103,3 +103,42 @@ def test_tall_box_stride_then_sustained_crossing():
         c.update(i, i/60, [p])
         assert c.ins == int(i == 5)
         assert c.outs == 0
+
+
+@pytest.mark.parametrize("sign", [1, -1])
+@pytest.mark.parametrize("offsets,expected", [
+    ([-50, -5, 6, 8, 11], 1), ([-50, 0, 0], 0), ([-50, 8, -12], 0),
+    ([-50, 11, None], 0), ([0, 8, 11], 0), ([-50, 6, None, None], 0),
+    ([-50, 8, 9], 0), ([-50, 11, 0], 0)
+])
+def test_last_clear_frame(sign, offsets, expected):
+    c=gate()
+    for i, delta in enumerate(offsets):
+        rows=[]
+        if delta is not None:
+            y=500+sign*delta
+            p=person(y)
+            p.bounding_box=(450,y-350,550,y)
+            rows.append(p)
+        c.update(i,i/30,rows)
+    first=c.result(1)
+    assert first == c.result(1) and len(c.events)==expected
+    if expected:
+        assert c.events[0]["direction"]==("OUT" if sign==1 else "IN")
+        assert c.events[0]["frame_index"]==len(offsets)-1
+
+
+def test_shallow_reversal_then_clear_return():
+    c=gate()
+    for i,y in enumerate([560,440,515,516,443,560]):
+        p=person(y)
+        p.bounding_box=(450,y-300,550,y)
+        c.update(i,i/30,[p])
+    assert [e["frame_index"] for e in c.events]==[1,5]
+
+
+def test_invalid_samples():
+    c=gate()
+    c.update(0,0,[person(600)])
+    c.update(1,.1,[person(float("nan")), person(400,float("inf"))])
+    assert not c.events and list(c.active)==[1]

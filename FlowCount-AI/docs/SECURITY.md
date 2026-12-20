@@ -17,3 +17,15 @@ Review [Ultralytics terms](https://www.ultralytics.com/license) for both code an
 ## Phase 3
 
 Only completed job snapshots return events through the existing bearer check. No public event URLs. Tracks expire after 0.6 seconds without observations. Worker cancellation drops in-flight state. Retained summaries scale with crossings until job deletion or TTL. Keep review clips, logs and contact sheets private.
+
+## Phase 4
+
+Local defensive review by severity
+
+- Critical. None identified in the reviewed paths. This is a scoped review.
+- High residual deployment concern. Native media decoding shares the host. Keep external access disabled until ingress limits, worker isolation, disk quotas and egress restrictions are verified. PyAV uses the file protocol and MOV demuxer with external references disabled. There is no user-controlled subprocess.
+- Medium. Missing request throttles and output limits addressed. Defaults per socket peer are 20 POST and 600 status/result reads per fixed minute, capped at 2048 peer/bucket pairs. Bursts around window boundaries remain possible. One inference job plus two waiting by default, 12 retained including uploads. 25 MB input, 32 MB output checked every five frames and after closing. Allow for multipart spooling, encoder buffers and transient overshoot. Result TTL 600 s, processing timeout 300 s and upload timeout 60 s. Existing random private directories contain fixed internal names. Retry cleanup after transient failures and deny expired access even before sweeping.
+- Low. Reject extra fields and coercion in gate JSON. Production requires explicit HTTPS browser origins. The frontend restricts API configuration to HTTPS or loopback HTTP. CSP limits connections, forms, fonts, images, media, framing and objects. A nonce-based script policy remains future work. Avoid raw exception logging. Keep access logs disabled or redact job paths. The current browser holds credentials only in memory.
+- Informational. Use --no-proxy-headers locally. Behind a proxy trust only explicitly configured proxy addresses with sanitized forwarding headers. Shared IPs share limits. Production requires explicit HTTPS frontend and API environment values and TLS termination. No startup deletion of unfamiliar temporary directories. After crashes use an isolated ephemeral volume with lifecycle cleanup.
+
+npm audit and pip-audit found no known issues in audited versions. The CPU-suffixed wheels were skipped by the main Python audit. Separate upstream 2.13.0 torch and 0.28.0 torchvision checks returned no known findings. This does not verify the binary builds. No dependency upgrade applied. Tracked filename and common key pattern checks found only example environment files and no matching credentials. Keep the historical private backup branch local.

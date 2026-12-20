@@ -10,9 +10,22 @@ from app.tracking.person_tracker import Tracker
 def process(folder: Path, line, config, detector, report, consume=None):
     """consume(index, seconds, people) is called even for frames without tracks."""
     target = folder / "result.mp4"
-    with open_input(folder/"input.mp4") as source:
+    path = folder/"input.mp4"
+    with open_input(path) as probe:
+        video_stream = validate(probe)
+        total = video_stream.frames
+        if not total:
+            # Fragmented MP4 may omit frame count. Bound packet enumeration,
+            # then require an exact match with decoded presentation frames.
+            for packet in probe.demux(video_stream):
+                if packet.size:
+                    total += 1
+                    if total > 900:
+                        raise InvalidMedia()
+            if not total:
+                raise InvalidMedia()
+    with open_input(path) as source:
         stream = validate(source)
-        total = stream.frames
         tracker = Tracker(config, float(stream.average_rate))
         report("processing", 0, total)
         previous = -1
@@ -31,6 +44,8 @@ def process(folder: Path, line, config, detector, report, consume=None):
                 previous = pts
                 image = frame.to_ndarray(format="bgr24")
                 rotation = frame.rotation % 360
+                if rotation not in (0, 90, 180, 270):
+                    raise InvalidMedia()
                 if rotation:
                     image = cv2.rotate(image, {90: cv2.ROTATE_90_COUNTERCLOCKWISE,
                                                180: cv2.ROTATE_180, 270: cv2.ROTATE_90_CLOCKWISE}[rotation])
@@ -48,12 +63,17 @@ def process(folder: Path, line, config, detector, report, consume=None):
                 for packet in video.encode(encoded):
                     output.mux(packet)
                 count += 1
-                report("processing", count, total)
+                if count % 5 == 0 or count == total:
+                    if target.exists() and target.stat().st_size > config.output_mb * 1_000_000:
+                        raise InvalidMedia()
+                    report("processing", count, total)
             if count != total:
                 raise InvalidMedia()
             report("encoding", count, total)
             for packet in video.encode():
                 output.mux(packet)
+        if target.stat().st_size > config.output_mb * 1_000_000:
+            raise InvalidMedia()
         with av.open(str(target)) as check:
             result = check.streams.video[0]
             if (result.codec_context.name != "h264" or result.codec_context.pix_fmt != "yuv420p"

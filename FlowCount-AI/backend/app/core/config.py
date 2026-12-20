@@ -1,5 +1,5 @@
 from typing import Literal
-from pydantic import HttpUrl, field_validator
+from pydantic import HttpUrl, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -13,6 +13,14 @@ class Settings(BaseSettings):
     @classmethod
     def validate_origins(cls, origins):
         for url in origins:
-            if "*" in str(url) or url.path != "/" or url.query or url.fragment or url.username:
+            if "*" in str(url) or url.path != "/" or url.username or url.password or url.fragment is not None or url.query is not None:
                 raise ValueError("Expected exact browser origins")
         return origins
+
+    @model_validator(mode="after")
+    def production_origins(self):
+        if self.environment == "production" and (
+            not self.allowed_origins or any(u.scheme != "https" for u in self.allowed_origins)
+        ):
+            raise ValueError("Configure explicit HTTPS production origins")
+        return self

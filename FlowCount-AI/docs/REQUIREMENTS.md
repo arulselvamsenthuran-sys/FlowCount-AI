@@ -25,3 +25,7 @@
 
 Expected effort is 6–10 hours. Accuracy carries 30%, tracking and edge cases 25%, technical understanding 20%, architecture 10%, functionality and deployment 10%, documentation and evidence 5%. No custom training, paid GPU, authentication, database or RTSP required. Optional webcam, event logs and optimisations follow mandatory work only.
 
+
+## Phase 4
+
+Phase 4 evidence lives in TEST_REPORT.md, ACCURACY_REPORT.md and PERFORMANCE_REPORT.md. Local verification covers the original station clip and a short street excerpt. Independent human labels, public hosting and submission remain open.

@@ -23,3 +23,7 @@ HTTP errors use an error object with a message. 400/422 invalid fields, 408 uplo
 ## Phase 3
 
 Completed status also includes total_in, total_out, total_crossings, video_duration_seconds and events. Each event carries job-local event_id (one-based), track_id, direction, frame_index (zero-based), timestamp_seconds (confirmation PTS), estimated_seconds (interpolated hit), intersection_point in oriented pixels, in_total and out_total. Equal confirmation times retain worker observation order.
+
+## Phase 4
+
+POST requires multipart/form-data (415 otherwise). Strict line JSON rejects extra fields, booleans and numeric strings. 429 includes Retry-After for capacity or rate limits. Storage failures return 503 with a retry delay. GET status and result share a read budget. DELETE remains available for cleanup. Expired capabilities immediately return 404. Timeouts use 408 during upload and a sanitized failed state for processing.

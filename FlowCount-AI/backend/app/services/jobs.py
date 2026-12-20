@@ -47,13 +47,31 @@ class Jobs:
     def __init__(self):
         self.root = tempfile.TemporaryDirectory(prefix="flowcount-", ignore_cleanup_errors=True)
         self.items = {}
+        self.windows = {}
         self.uploading = 0
         self.process = None
+
+    def retry_after(self, peer, upload):
+        # Single event loop. Bound peer cardinality even during bursts.
+        now = int(time.monotonic())
+        key = (peer, upload)
+        until, count = self.windows.get(key, (0, 0))
+        if now >= until:
+            if len(self.windows) >= 2048:
+                self.windows = {k:v for k,v in self.windows.items() if v[0] > now}
+                if len(self.windows) >= 2048:
+                    return 60
+            until, count = now + 60, 0
+        limit = config.uploads_per_minute if upload else config.polls_per_minute
+        if count >= limit:
+            return until - now
+        self.windows[key] = until, count + 1
+        return 0
 
     def full(self):
         active = sum(not j.end for j in self.items.values())
         return (active+self.uploading >= config.queue_size+1
-                or len(self.items)+self.uploading >= 12)
+                or len(self.items)+self.uploading >= config.retained_jobs)
 
     async def stop(self):
         if self.process:
@@ -114,7 +132,8 @@ class Jobs:
                     job.removed = True
                 if job.removed and not job.readers and (job.end or not job.start):
                     shutil.rmtree(job.folder, ignore_errors=True)
-                    self.items.pop(key)
+                    if not job.folder.exists():
+                        self.items.pop(key)
             await asyncio.sleep(.2)
 
     async def dispatch(self):

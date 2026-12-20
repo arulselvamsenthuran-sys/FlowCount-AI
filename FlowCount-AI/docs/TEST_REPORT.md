@@ -25,3 +25,11 @@ Baseline 7 pytest passed. Final 152 passed in 24.59 s including parameterized pa
 
 TypeScript, ESLint and production build passed. npm audit reported zero known issues. pip-audit found none for audited versions and skipped the Torch and TorchVision CPU wheel versions. Browser tests use TEST_URL and REVIEW_CLIP (private C excerpt). Seeking to 3.95 s originally assumed all events had fired before the actual end. Corrected to seek to media duration. A later run logged connection refused during startup. Run after the API passes health. No long-session memory profiling or comprehensive ID-switch labeling. Git status unavailable in this workspace.
 Final Edge rerun passed all six tests in 20.8 s including console checks, cancellation, annotated playback, log navigation, seek, replay, responsive controls and reset.
+
+## Phase 4
+
+Baseline 152 pytest passed in 22.66 s. Initial browser run found stopped services. After starting local servers all six baseline tests passed in 20.4 s. Full baseline station input failed metadata validation because frame count was undeclared. See ACCURACY_REPORT.md.
+
+Final pytest 174 passed in 25.02 s. New checks cover final IN/OUT, missing observations, turnbacks, repeated result calls, rapid returns, invalid observations, expiry, capability separation, no-store headers, strict schemas, throttling and worker timeout. Existing queue tests submit multiple jobs before completion. The queue UI test initially matched Next's route announcer as well as the visible alert. Scoped to main. Final Edge 7 passed in 21.8 s with the production frontend, real local API and a mocked 429 for the retry case. TypeScript, ESLint and production build passed. No external system testing. No prolonged load, proxy, crash recovery or Linux testing.
+
+Run check_stability.py from backend with the private video path as the only argument. This uses a fixed test gate at y=.725 from x=.51 to .82, alternating direction to check isolation. The evaluation gate for the street accuracy report differs.

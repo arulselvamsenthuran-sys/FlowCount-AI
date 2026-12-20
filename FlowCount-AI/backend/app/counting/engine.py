@@ -12,6 +12,8 @@ class Config:
     gap_seconds: float = .6
     clearance_fraction: float = .07
     confirmation_seconds: float = .03
+    reversal_seconds: float = .18
+    reversal_window: float = .4
     anchor_fraction: float = 1.0
 
 
@@ -21,6 +23,7 @@ class Track:
     time: float
     distance: float
     side: int
+    last_event: float = -1
     candidate_since: float | None = None
     hit: tuple[Point, float] | None = None
 
@@ -53,13 +56,15 @@ class Counter:
         return None
 
     def update(self, frame, seconds, people):
-        if frame <= self.frame or not isfinite(seconds) or seconds <= self.time:
+        if not isinstance(frame, int) or frame <= self.frame or not isfinite(seconds) or seconds <= self.time:
             return
         self.frame, self.time = frame, seconds
         self.active = {k: t for k, t in self.active.items()
                        if seconds-t.time <= self.config.gap_seconds}
         for person in people:
             ident = person.track_id
+            if not isinstance(ident, int) or len(person.bounding_box) != 4:
+                continue
             l, top, r, bottom = person.bounding_box
             if (ident <= 0 or not 0 < person.confidence <= 1 or
                     not 0 <= l < r <= self.width or not 0 <= top < bottom <= self.height):
@@ -82,20 +87,33 @@ class Counter:
         limit = min(.65, .22 + 2*(self.time-old.time))
         if hypot((x-old.point[0])/self.width, (y-old.point[1])/self.height) > limit:
             return
+        current.last_event = old.last_event
         hit = old.hit
         if old.distance != d and old.distance*d <= 0:
             hit = self.intersection(old, point, d)
+        # Accumulate evidence on the far half of the band. A hit still
+        # requires full clearance on the confirming frame, including at EOF.
+        since = old.candidate_since
+        if since is None or self.time-old.time > .12:
+            since = self.time
         if not side:
             current.side, current.hit = old.side, hit
+            if hit and d*old.side < -.5*self.margin:
+                current.candidate_since = since
         elif side != old.side and hit:
             # Near a tall box, a stride or a partial detection can move the
             # apparent feet across both margins without a completed crossing.
-            since = old.candidate_since if old.candidate_since is not None else self.time
-            if (abs(d) < box_height*self.config.clearance_fraction and
-                    self.time-since < self.config.confirmation_seconds):
+            reversing = self.time-old.last_event < self.config.reversal_window
+            dwell = self.config.reversal_seconds if reversing else self.config.confirmation_seconds
+            if abs(old.distance) <= self.margin:
+                # Require sustained support before accepting a single clear sample.
+                dwell = max(dwell, 2*self.config.confirmation_seconds)
+            depth = self.config.clearance_fraction * (2 if reversing else 1)
+            if abs(d) < box_height*depth and self.time-since < dwell:
                 current.side, current.hit = old.side, hit
                 current.candidate_since = since
                 return
+            current.last_event = self.time
             entering = side == self.entry
             self.ins += int(entering)
             self.outs += int(not entering)
@@ -106,5 +124,6 @@ class Counter:
                 estimated_seconds=hit[1], in_total=self.ins, out_total=self.outs))
 
     def result(self, duration):
+        """Read-only finalization. Never extrapolate across missing samples."""
         return dict(events=self.events, total_in=self.ins, total_out=self.outs,
                     total_crossings=len(self.events), video_duration_seconds=duration)

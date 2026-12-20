@@ -37,3 +37,12 @@ models/
 *.tmp
 *.bak
 *.cache
+
+*.pem
+*.key
+credentials*.json
+*.pfx
+*.prof
+*.trace
+*.har
+.coverage

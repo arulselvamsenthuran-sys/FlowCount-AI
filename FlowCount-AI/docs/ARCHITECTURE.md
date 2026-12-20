@@ -12,3 +12,7 @@ Vercel serves the UI. The browser sends multipart video and line metadata direct
 
 PyAV decoding → YOLOv8 person boxes → ByteTrack identities → custom directional crossing events → FFmpeg annotated playback plus timestamped events, elapsed time and totals. Detection, tracking and annotated playback are live locally through one spawned process. Each process() call creates a Counter after orientation. Its summary travels over the worker pipe into the authorized job snapshot. The dashboard searches cumulative events at the media clock. The browser downloads the authorized result into a blob, deletes the job and revokes the blob URL on reset. See AI_PIPELINE.md.
 
+
+## Phase 4
+
+The single API event loop owns bounded peer windows and admission. One spawned model worker processes jobs serially. Progress messages occur every five frames and at completion. Counters and trackers are per job. No remote media processing or persistent event store.

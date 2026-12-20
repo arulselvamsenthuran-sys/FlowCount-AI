@@ -1,8 +1,8 @@
 # FlowCount AI
 
-Webtezza intern assessment · Phase 3
+Webtezza intern assessment · Phase 4
 
-Choose a local MP4, preview it, position the crossing boundary and select entry. Start analysis uploads directly to FastAPI. Watch real YOLOv8n person detections and ByteTrack IDs, then switch between original and annotated footage. A bottom-center path must intersect the selected segment and clear both sides of a dead band. Each completed transition re-arms the opposite direction. Occlusion and ID changes can lose events. Switch to Original and edit to clear results. See [algorithm](docs/COUNTING_ALGORITHM.md), [accuracy](docs/ACCURACY_REPORT.md) and [Tamil interview guide](docs/INTERVIEW_TA.md). Deployment remains pending.
+Choose a local MP4, preview it, position the crossing boundary and select entry. Start analysis uploads directly to FastAPI. Watch real YOLOv8n person detections and ByteTrack IDs, then switch between original and annotated footage. A bottom-center path must intersect the selected segment and clear both sides of a dead band. Each completed transition re-arms the opposite direction. Occlusion and ID changes can lose events. Switch to Original and edit to clear results. See [algorithm](docs/COUNTING_ALGORITHM.md), [accuracy](docs/ACCURACY_REPORT.md) and [Tamil interview guide](docs/INTERVIEW_TA.md). Deployment remains pending. See [performance](docs/PERFORMANCE_REPORT.md) and [Phase 4 interview guide](docs/PHASE4_TA.md).
 
 ## Development on Windows
 
@@ -14,7 +14,7 @@ py -3.12 -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
 curl.exe -fL https://github.com/ultralytics/assets/releases/download/v8.3.0/yolov8n.pt -o yolov8n.pt
 Copy-Item .env.example .env
-.venv\Scripts\python -m uvicorn app.main:app --port 8000
+.venv\Scripts\python -m uvicorn app.main:app --port 8000 --no-proxy-headers --no-access-log
 ```
 
 ```powershell

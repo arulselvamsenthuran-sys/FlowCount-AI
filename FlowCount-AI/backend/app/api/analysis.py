@@ -1,4 +1,5 @@
 import asyncio
+import time
 import secrets
 import shutil
 import tempfile
@@ -10,25 +11,39 @@ from starlette.datastructures import UploadFile
 from starlette.exceptions import HTTPException
 
 from app.api.models import AnalysisRequest
-from app.services.jobs import Job
+from app.services.jobs import Job, config
 
 router = APIRouter(prefix="/api/v1/analysis")
 LIMIT = 25_000_000
 
 
 def reject(code, message):
-    return JSONResponse({"error": {"message": message}}, status_code=code)
+    return JSONResponse({"error": {"message": message}}, status_code=code,
+                        headers={"Retry-After": "5"} if code in (429, 503) else None)
+
+
+def throttle(request, upload=False):
+    peer = request.client.host if request.client else "unknown"
+    retry = request.app.state.jobs.retry_after(peer, upload)
+    if retry:
+        response = reject(429, "Too many requests. Please wait and retry.")
+        response.headers["Retry-After"] = str(retry)
+        return response
 
 
 @router.post("", status_code=202)
 async def upload(request: Request):
     jobs = request.app.state.jobs
+    if limited := throttle(request, True):
+        return limited
+    if request.headers.get("content-type", "").split(";")[0].strip().lower() != "multipart/form-data":
+        return reject(415, "Upload an MP4 as multipart form data.")
     if jobs.full():
         return reject(429, "Queue full. Try again shortly.")
     jobs.uploading += 1
     folder = None
     try:
-        async with asyncio.timeout(60):
+        async with asyncio.timeout(config.upload_timeout):
             async with request.form(max_files=1, max_fields=1, max_part_size=2048) as form:
                 video, raw = form.get("video"), form.get("line")
                 if (not isinstance(video, UploadFile) or not video.filename
@@ -40,15 +55,23 @@ async def upload(request: Request):
                 folder = Path(tempfile.mkdtemp(dir=jobs.root.name))
                 with (folder/"input.mp4").open("xb") as dest:
                     while chunk := await video.read(512*1024):
-                        dest.write(chunk)
+                        await asyncio.to_thread(dest.write, chunk)
+                    if dest.tell() != video.size or dest.tell() > LIMIT:
+                        return reject(413, "Invalid upload size.")
         key = secrets.token_urlsafe(24)
         job = jobs.items[key] = Job(folder, line)
         folder = None
         return {"job_id": key, "token": job.token}
-    except (ValueError, HTTPException):
-        return reject(422, "Invalid multipart data or line coordinates.")
     except TimeoutError:
         return reject(408, "Upload timed out.")
+    except OSError:
+        return reject(503, "Temporary storage unavailable. Please retry.")
+    except HTTPException as exc:
+        if exc.status_code == 413:
+            return reject(413, "Upload exceeds limit.")
+        return reject(422, "Invalid multipart data.")
+    except ValueError:
+        return reject(422, "Invalid multipart data or line coordinates.")
     finally:
         jobs.uploading -= 1
         if folder:
@@ -57,6 +80,8 @@ async def upload(request: Request):
 
 def lookup(request, key):
     job = request.app.state.jobs.items.get(key)
+    if job and job.end and time.monotonic()-job.end >= config.result_ttl:
+        job.removed = True
     supplied = request.headers.get("authorization", "").encode()
     if not job or job.removed or not secrets.compare_digest(supplied, ("Bearer "+job.token).encode()):
         raise HTTPException(404)
@@ -65,7 +90,7 @@ def lookup(request, key):
 
 @router.get("/{key}/status")
 async def status(key: str, request: Request):
-    return lookup(request, key).snapshot(key)
+    return throttle(request) or lookup(request, key).snapshot(key)
 
 
 @router.delete("/{key}")
@@ -77,6 +102,8 @@ async def remove(key: str, request: Request):
 
 @router.get("/{key}/result")
 async def result(key: str, request: Request):
+    if limited := throttle(request):
+        return limited
     job = lookup(request, key)
     if job.status != "completed":
         return reject(409, "Result unavailable.")

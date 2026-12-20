@@ -83,7 +83,7 @@ test("reference playback and event navigation", async ({ page }) => {
   await expect
     .poll(() => video.evaluate((v) => (v as HTMLVideoElement).currentTime))
     .toBeGreaterThan(0);
-  const end = await video.evaluate(v=>(v as HTMLVideoElement).duration);
+  const end = await video.evaluate((v) => (v as HTMLVideoElement).duration);
   for (const t of [end, 0, end]) {
     await video.evaluate((v, t) => {
       (v as HTMLVideoElement).currentTime = t;
@@ -94,4 +94,24 @@ test("reference playback and event navigation", async ({ page }) => {
   }
   await page.getByLabel("Clear video").click();
   await expect(summary).toHaveCount(0);
+});
+
+test("queue busy allows retry", async ({ page }) => {
+  await page.route("**/api/v1/analysis", (r) =>
+    r.fulfill({
+      status: 429,
+      headers: { "Retry-After": "5", "Access-Control-Allow-Origin": site },
+    }),
+  );
+  await page.goto(site);
+  await page
+    .locator("input[type=file]")
+    .setInputFiles(
+      path.resolve(process.env.FIXTURES || "../../.tools", "people.mp4"),
+    );
+  await page.getByRole("button", { name: "Start analysis" }).click();
+  await expect(page.locator("main").getByRole("alert")).toContainText("Analysis busy");
+  await expect(
+    page.getByRole("button", { name: "Retry analysis" }),
+  ).toBeEnabled();
 });

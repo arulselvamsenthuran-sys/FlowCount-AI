@@ -6,12 +6,12 @@ class Health(BaseModel):
     status: Literal["ok"] = "ok"
 
 
-class Point(BaseModel):
+class Point(BaseModel, strict=True, extra="forbid", allow_inf_nan=False):
     x: float = Field(ge=0, le=1)
     y: float = Field(ge=0, le=1)
 
 
-class AnalysisRequest(BaseModel):
+class AnalysisRequest(BaseModel, strict=True, extra="forbid"):
     start: Point
     end: Point
     entry: Literal["left", "right"]

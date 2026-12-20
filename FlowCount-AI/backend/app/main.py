@@ -45,7 +45,7 @@ async def protect(request: Request, call_next):
     try:
         response = await call_next(request)
     except Exception:
-        log.exception("Request failed")
+        log.error("Request failed")
         response = error(500, "Internal server error")
     response.headers.update({
         "X-Content-Type-Options": "nosniff",

@@ -17,6 +17,11 @@ class Options(Settings):
     cpu_threads: int = Field(4, ge=1, le=16)
     job_timeout: int = Field(300, ge=10, le=1800)
     result_ttl: int = Field(600, ge=10, le=3600)
+    uploads_per_minute: int = Field(20, ge=1, le=500)
+    polls_per_minute: int = Field(600, ge=120, le=5000)
+    retained_jobs: int = Field(12, ge=1, le=32)
+    output_mb: int = Field(32, ge=20, le=100)
+    upload_timeout: int = Field(60, ge=5, le=300)
     queue_size: int = Field(2, ge=1, le=5)
 
     @model_validator(mode="after")

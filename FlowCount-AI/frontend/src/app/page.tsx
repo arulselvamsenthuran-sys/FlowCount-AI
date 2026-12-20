@@ -169,7 +169,8 @@ export default function Dashboard() {
             )}
             <p className="flex items-center justify-center gap-2 mt-4 text-xs">
               <ShieldCheck />
-              Analysis sends the video directly to the backend
+              Preview stays local. Analysis uploads a temporary copy for
+              processing.
             </p>
           </section>
           <aside className="grid gap-5">
