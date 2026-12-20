@@ -1,25 +1,48 @@
-# Assistance and dependencies
+# AI assistance and third-party software
 
-In Phase 1 OpenAI Codex read the assessment and brief, designed the interface, authored the code, tests and documentation, installed dependencies, generated synthetic clips and ran checks. Candidate review and independent explanation are still required.
+FlowCount AI · Webtezza AI Developer Intern assessment
 
-Next.js and React provide routing and rendering. Tailwind, local Inter and Lucide provide styling and icons. The local Button adapts the shadcn/ui composition pattern with Radix Slot, class-variance-authority, clsx and tailwind-merge. The SVG mark, overlay geometry, validation and dashboard were written for this project. No registry component was downloaded.
+## My contribution — Senthuran
 
-FastAPI, Starlette, Pydantic Settings and Uvicorn provide the API. Tooling includes TypeScript, ESLint, Prettier, Playwright with Edge, pytest, HTTPX, uv, pip-audit, npm audit, pypdf for assessment reading and imageio-ffmpeg for generated test patterns. See manifests for versions. No reference footage, pretrained weights or external counting examples were used. Update after each phase.
+I tested how counting-line placement affects the results on the hosted dashboard. In a crowded station clip, YOLOv8n detected people, but the first line placement recorded no crossings. I moved and extended the line across the pedestrian flow and reran the analysis. The final placement recorded 25 crossings.
 
-## Phase 2
+I checked IN and OUT separately against my manual counts.
 
-Codex implemented the upload guard, asynchronous worker supervision, detector adapter, per-video tracker wrapper, typed frame interface, annotations, browser integration, tests and documentation. Ultralytics provides YOLOv8n weights, inference and BYTETracker. No original tracker or training is claimed. Torch CPU, TorchVision, NumPy, lap, headless OpenCV, PyAV with FFmpeg/libx264 and python-multipart support processing. Test images came from the installed Ultralytics sample assets. No assessment footage was used. Review docs/SECURITY.md for licensing. Candidate review remains necessary.
+| Test clip | Manual IN / OUT | Application IN / OUT |
+| --- | ---: | ---: |
+| Station bottleneck | 16 / 9 | 15 / 10 |
+| Pedestrian corridor | 6 / 0 | 6 / 0 |
 
-## Phase 3
+The station totals matched, but the application counted one fewer entry and one more exit. These results show why line placement and direction matter. They do not establish which individual events differed or whether detection, tracking or crossing logic caused the discrepancy.
 
-OpenAI Codex wrote the original crossing engine, evaluation script, synthetic tests, job integration, counters, log and interview notes. It reviewed sampled frames of two authorized excerpts and revised provisional labels after seeing predictions. Human independent verification remains necessary. No external counting implementation was copied. FFmpeg prepared private samples and OpenCV drew review guides.
+I also set a no-cost hosting requirement and authorised the deployment.
 
-## Phase 4
+## How I used AI tools
 
-Codex reviewed local footage and traces, implemented conditional confirmation and defensive controls, authored tests, benchmarked local inference and prepared Tamil notes. Prior labels were preserved. The full station extension was labeled by the assistant before its first predictions. Human review remains necessary. No third-party counting algorithm was imported.
+- **ChatGPT** helped me interpret the assessment requirements and plan development in phases.
+- **OpenAI Codex** generated substantial application code, including the dashboard, line editor, upload validation, video jobs, detector and tracker integration, crossing engine, playback and event log. It used sampled frames and track traces to debug counting behaviour, wrote and ran tests, and drafted documentation.
+- **Release work** included Codex preparing Docker packaging and readiness checks, deploying the API to Railway and the frontend to Vercel, and running hosted tests with synthetic clips.
 
-## Phase 5
+## Project-specific counting logic
 
-Codex prepared the Docker packaging, readiness route, deployment settings, local checks, release notes and submission drafts. It used official Hugging Face and Vercel tooling. The candidate must review the source and verify all links and claims before submission.
+Ultralytics supplies detections and track IDs. The [crossing engine](../backend/app/counting/engine.py), written with Codex, decides when to count a crossing. It does not import a third-party counting implementation.
 
-Codex also executed the authorized Railway trial and Vercel Hobby deployments, configured exact production origins and tested the hosted workflow with synthetic fixtures.
+For each track, the engine measures the signed distance from the bottom centre of the bounding box to the directed line. It interpolates the crossing point and rejects intersections beyond either endpoint. The selected entry side determines IN or OUT.
+
+A narrow band around the line preserves the last confirmed side to reduce repeated counts from jitter. Confirmation depends on how far the anchor moves relative to box height or how long it stays across the line. Rapid reversals require stronger evidence. A confirmed return can count again. Short gaps can resume under the same ID if motion is plausible. Hidden feet and ID changes can still cause errors.
+
+## Third-party implementations
+
+| Component | Software and role |
+| --- | --- |
+| Detection and tracking | Ultralytics pretrained YOLOv8n for person detection, PyTorch for CPU inference and Ultralytics ByteTrack for per-video track IDs. The project did not train the model or implement ByteTrack. |
+| Video | NumPy and OpenCV for frame processing and overlays, PyAV and FFmpeg for decoding and H.264 output via libx264 |
+| API | FastAPI, Starlette, Pydantic, Uvicorn and python-multipart for request handling, validation and uploads |
+| Dashboard | Next.js, React, TypeScript, Tailwind CSS, Inter and Lucide. The local button adapts the shadcn/ui composition pattern using Radix Slot and styling utilities. |
+| Testing | pytest and HTTPX for backend checks, Playwright for browser tests |
+
+See the [backend requirements](../backend/requirements.txt), [frontend manifest](../frontend/package.json) and [licensing notes](SECURITY.md#licensing).
+
+## Evaluation transparency
+
+Codex generated synthetic fixtures and reviewed sampled frames of authorised clips. It revised some early provisional labels after seeing predictions and labelled the extended station clip before its first predictions. These labels are not independent ground truth. See the [accuracy report](ACCURACY_REPORT.md) for earlier evaluations.

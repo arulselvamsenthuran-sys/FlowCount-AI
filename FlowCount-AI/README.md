@@ -26,7 +26,7 @@ YOLOv8n keeps per-frame inference practical on a CPU. ByteTrack associates high 
 
 Counts use provisional labels. The full station endpoint needs independent review. Measurements used an i7-13620H with four Torch threads. Hosted results below use synthetic clips and a single CPU inference thread setting. A separate two-CPU Docker smoke test processed 30 synthetic frames in 1.30 seconds. See [performance](docs/PERFORMANCE_REPORT.md) and [test evidence](docs/TEST_REPORT.md).
 
-The API bounds uploads, queue size and retention, checks a bearer capability per job and returns private no-store results. OpenAI Codex assisted with design, implementation, tests and release work. See [disclosure](docs/AI_DISCLOSURE.md) and [security](docs/SECURITY.md).
+The API bounds uploads, queue size and retention, checks a bearer capability per job and returns private no-store results. See [manual testing, AI assistance and third-party software](docs/AI_DISCLOSURE.md) and [security](docs/SECURITY.md).
 
 ## Using the dashboard
 
